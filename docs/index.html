@@ -6,7 +6,7 @@
   <meta name="description" content="Action Sequence Transfer via LLMs for Heterogeneous Environments. ICRA 2026 paper, video, and code.">
   <title>ActionSequenceTransfer | ICRA 2026</title>
   <link rel="preload" href="assets/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=source-sans-3">
+  <link rel="stylesheet" href="site.css?v=chain-flows">
   <script src="figure-viewer.js?v=compact-viewer" defer></script>
 </head>
 <body>
@@ -42,8 +42,8 @@
       </nav>
     </section>
     <figure class="wrap hero-figure">
-      <a class="figure-link" data-figure="Action sequence transfer overview" href="assets/core_problem-detail.png?v=tight-crop">
-        <img src="assets/core_problem.png?v=tight-crop" width="1353" height="632" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room.">
+      <a class="figure-link" data-figure="Action sequence transfer overview" href="assets/core_problem-detail.png?v=figure-margins">
+        <img src="assets/core_problem.png?v=figure-margins" width="1433" height="696" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room.">
         <span>Enlarge overview</span>
       </a>
       <figcaption>The same activity can require different actions when the target room has different objects.</figcaption>
@@ -93,19 +93,64 @@
         <li>
           <h4>Core representation predictor chain</h4>
           <p><strong>Infer the goal first.</strong> The source actions and scene graph guide goal prediction. The predicted goal then helps the model select source properties that matter to the activity. Retrieval can supply related GoalStep and spatial examples to support the inference.</p>
+          <ol class="process-flow" aria-label="Core representation predictor flow">
+            <li>
+              <h5>Source demonstration</h5>
+              <p>The actions show bread and cheese being prepared on a plate. The scene graph identifies those objects.</p>
+            </li>
+            <li>
+              <h5>Infer the core activity</h5>
+              <p>Summarize the actions as a verb and a noun.</p>
+              <p class="flow-example">Make sandwich</p>
+            </li>
+            <li>
+              <h5>Extract source properties</h5>
+              <p>Use the goal to assign roles to the objects involved.</p>
+              <p class="flow-example">Bread is the base. Cheese is the filling.</p>
+            </li>
+          </ol>
         </li>
         <li>
           <h4>Core property transfer chain</h4>
           <p><strong>Check availability before choosing substitutes.</strong> The model retains usable source values and looks for replacements for missing values. Each replacement stays tied to the same functional role.</p>
+          <ol class="process-flow" aria-label="Core property transfer flow">
+            <li>
+              <h5>Source properties and target graph</h5>
+              <p>The source recipe calls for bread and cheese. The target graph offers flatbread and beef.</p>
+            </li>
+            <li>
+              <h5>Check each property</h5>
+              <p>Keep the source value if it is usable in the target scene. Otherwise, find a substitute for the same role.</p>
+            </li>
+            <li>
+              <h5>Adapted properties</h5>
+              <p>The sandwich keeps the same roles with new ingredients.</p>
+              <p class="flow-example">Flatbread is the base. Beef is the filling.</p>
+            </li>
+          </ol>
         </li>
         <li>
           <h4>Sequence transfer LLM</h4>
           <p><strong>Write the steps after adapting the properties.</strong> The model uses the original demonstration, the core activity, the source and adapted properties, and both scene graphs to revise the procedure around the target objects.</p>
+          <ol class="process-flow" aria-label="Sequence transfer flow">
+            <li>
+              <h5>Planning inputs</h5>
+              <p>Combine the original actions, the sandwich goal, the source and adapted properties, and both scene graphs.</p>
+            </li>
+            <li>
+              <h5>Rewrite for the target room</h5>
+              <p>Replace steps that depend on the source ingredients or setup and order the revised actions.</p>
+            </li>
+            <li>
+              <h5>Target action sequence</h5>
+              <p class="flow-example">Place flatbread on the countertop, add beef, then press the two pieces together.</p>
+            </li>
+          </ol>
         </li>
       </ol>
       <figure class="method-figure">
-        <a class="figure-link" data-figure="System overview" href="assets/system_overview-detail.png?v=tight-crop">
-          <img src="assets/system_overview.png?v=tight-crop" width="1552" height="550" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions.">
+        <a class="figure-link" data-figure="System overview" href="assets/system_overview-detail.png?v=figure-margins">
+          <img src="assets/system_overview.png?v=figure-margins" width="1632" height="614" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions.">
           <span>Enlarge system overview</span>
         </a>
         <figcaption>The sandwich example traces the same goal through source properties, target substitutions, and a new sequence.</figcaption>
@@ -120,8 +165,8 @@
         <li><p><strong>Manual refinement.</strong> Annotators reviewed both sets so the participating objects and state changes aligned with the timing of the corresponding sub-steps. Six annotators produced 211 scene graph annotations spanning 44 hours of video.</p></li>
       </ol>
       <figure class="research-figure">
-        <a class="figure-link" data-figure="Dataset annotation overview" href="assets/data_overview-detail.png">
-          <img src="assets/data_overview.png" loading="lazy" alt="The dataset links GoalStep sub-steps to an initial scene graph and changes in object state.">
+        <a class="figure-link" data-figure="Dataset annotation overview" href="assets/data_overview-detail.png?v=figure-margins">
+          <img src="assets/data_overview.png?v=figure-margins" width="1538" height="758" loading="lazy" alt="The dataset links GoalStep sub-steps to an initial scene graph and changes in object state.">
           <span>Enlarge dataset overview</span>
         </a>
         <figcaption>The evaluation holds out 100 annotated scenes and their GoalStep sequences. The remaining GoalStep and spatial annotations supply the two retrieval indexes.</figcaption>
@@ -138,8 +183,8 @@
         <li><strong>External examples.</strong> The goal-guided and property-guided systems each run with and without RAG. RAG retrieves related GoalStep and spatial examples during core activity prediction. Together with direct transfer, this gives five variants.</li>
       </ul>
       <figure class="research-figure">
-        <a class="figure-link" data-figure="Ablation architectures" href="assets/eval_ablation-detail.png">
-          <img src="assets/eval_ablation.png" loading="lazy" alt="Direct transfer and two goal-guided and two property-guided variants, with and without retrieval.">
+        <a class="figure-link" data-figure="Ablation architectures" href="assets/eval_ablation-detail.png?v=figure-margins">
+          <img src="assets/eval_ablation.png?v=figure-margins" width="1507" height="586" loading="lazy" alt="Direct transfer and two goal-guided and two property-guided variants, with and without retrieval.">
           <span>Enlarge ablation diagram</span>
         </a>
         <figcaption>Direct transfer provides a baseline. Both guided architectures are tested with and without retrieval.</figcaption>
@@ -171,7 +216,7 @@
     <section class="wrap content" aria-labelledby="simulator">
       <h2 id="simulator">From generated plan to Unity playback</h2>
       <figure class="simulation-diagram">
-        <ol class="simulation-flow" aria-label="Unity playback pipeline">
+        <ol class="process-flow" aria-label="Unity playback pipeline">
           <li>
             <h3>Target action sequence</h3>
             <p>The transfer system produces ordered instructions for the target scene.</p>
@@ -231,7 +276,7 @@
       </div>
     </div>
     <div class="figure-viewport" role="region" aria-label="Scrollable enlarged figure" tabindex="0">
-      <img src="assets/system_overview.png?v=tight-crop" alt="">
+      <img src="assets/system_overview.png?v=figure-margins" alt="">
     </div>
   </dialog>
 </body>

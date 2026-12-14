@@ -6,7 +6,7 @@
   <meta name="description" content="Action Sequence Transfer via LLMs for Heterogeneous Environments. ICRA 2026 paper, video, and code.">
   <title>ActionSequenceTransfer | ICRA 2026</title>
   <link rel="preload" href="assets/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=chain-flows">
+  <link rel="stylesheet" href="site.css?v=simulation-clips">
   <script src="figure-viewer.js?v=compact-viewer" defer></script>
 </head>
 <body>
@@ -242,27 +242,25 @@
       <h2 id="simulation-results">Simulation results</h2>
       <div class="simulation-clips">
         <figure>
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="assets/stove-interact.jpg">
-            <img src="assets/stove-interact.gif" width="500" height="432" loading="lazy" alt="The avatar uses the target gas stove as a substitute for a griller. The burner turns red.">
-          </picture>
-          <figcaption><h3>Interact with a substitute appliance</h3><p>The avatar turns on the target kitchen’s gas stove.</p><a href="assets/demo.mp4#t=111.5">Watch in the demo at 1:52</a></figcaption>
+          <video controls playsinline preload="none" width="600" height="520" poster="assets/stove-interact.jpg" aria-labelledby="stove-clip-title">
+            <source src="assets/stove-interact.mp4" type="video/mp4">
+          </video>
+          <figcaption><h3 id="stove-clip-title">Interact with a substitute appliance</h3><p>The avatar turns on the target kitchen’s gas stove.</p></figcaption>
         </figure>
         <figure>
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="assets/lemon-juice-pour.jpg">
-            <img src="assets/lemon-juice-pour.gif" width="500" height="432" loading="lazy" alt="The avatar carries lemon juice to a table and pours it into a cup.">
-          </picture>
-          <figcaption><h3>Move to a cup and pour</h3><p>The target plan uses prepared lemon juice. The avatar walks to the cup and pours the juice.</p><a href="assets/demo.mp4#t=122.2">Watch in the demo at 2:02</a></figcaption>
+          <video controls playsinline preload="none" width="600" height="520" poster="assets/lemon-juice-pour.jpg" aria-labelledby="pour-clip-title">
+            <source src="assets/lemon-juice-pour.mp4" type="video/mp4">
+          </video>
+          <figcaption><h3 id="pour-clip-title">Move to a cup and pour</h3><p>The target plan uses prepared lemon juice. The avatar walks to the cup and pours the juice.</p></figcaption>
         </figure>
         <figure>
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcset="assets/flatbread-drop.jpg">
-            <img src="assets/flatbread-drop.gif" width="500" height="432" loading="lazy" alt="The avatar carries flatbread across the kitchen and places it on the countertop.">
-          </picture>
-          <figcaption><h3>Place flatbread on a countertop</h3><p>The avatar walks to the countertop and places the flatbread for the sandwich.</p><a href="assets/demo.mp4#t=133.3">Watch in the demo at 2:13</a></figcaption>
+          <video controls playsinline preload="none" width="600" height="520" poster="assets/flatbread-drop.jpg" aria-labelledby="flatbread-clip-title">
+            <source src="assets/flatbread-drop.mp4" type="video/mp4">
+          </video>
+          <figcaption><h3 id="flatbread-clip-title">Place flatbread on a countertop</h3><p>The avatar walks to the countertop and places the flatbread for the sandwich.</p></figcaption>
         </figure>
       </div>
+      <p><a href="assets/demo.mp4">Watch the full demonstration (2:30)</a></p>
     </section>
   </main>
   <footer class="wrap"><a href="https://github.com/gitscade/ActionSequenceTransfer">gitscade / ActionSequenceTransfer</a></footer>

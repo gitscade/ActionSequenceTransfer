@@ -330,8 +330,8 @@ video {
   font-weight: 650;
 }
 .simulation-clips figure { margin: 0; }
+.simulation-clips video { aspect-ratio: 15 / 13; }
 .simulation-clips h3 { color: var(--ink); }
-.simulation-clips a { font-size: .875rem; font-weight: 650; }
 footer { border-top: 1px solid var(--line); padding: 1.4rem 0 2.4rem; font-size: .9375rem; text-align: center; }
 
 @media (max-width: 820px) {

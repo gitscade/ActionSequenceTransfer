@@ -44,8 +44,40 @@
     </section>
     <section class="wrap content" aria-labelledby="method">
       <h2 id="method">Method</h2>
-      <p>The model identifies the goal and its properties, looks for suitable objects in the target scene, and writes a sequence that uses those objects. Retrieval provides related examples during goal inference.</p>
-      <figure><a href="assets/system_overview.png"><img src="assets/system_overview.png" loading="lazy" alt="Method diagram showing core activity prediction, property transfer, and generation of target actions."></a><figcaption>From a source demonstration and two scene graphs to a target action sequence.</figcaption></figure>
+      <p>A demonstration captures one way to accomplish a task. Moving it to another room requires deciding which parts express the goal, which describe the materials and tools, and which steps need to change.</p>
+
+      <h3 class="method-heading">Three levels of activity representation</h3>
+      <dl class="levels">
+        <div>
+          <dt>Core activity</dt>
+          <dd>A verb–noun pair captures the demonstrator’s primary intent, such as <em>make sandwich</em>. This gives transfer a stable objective even when the tools, ingredients, or order of steps change.</dd>
+        </div>
+        <div>
+          <dt>Activity property</dt>
+          <dd>Key–value pairs describe how the activity is carried out and what it uses. The paper uses two pairs for the verb and two for the noun. A key such as <em>sandwich filling</em> can stay fixed while its value changes from cheese to beef. This level adds detail that the goal alone leaves unspecified.</dd>
+        </div>
+        <div>
+          <dt>Action sequence</dt>
+          <dd>An ordered list describes what to do with the available objects. In the target kitchen, the plan places flatbread on the countertop, adds beef, and presses the pieces together. This is the level the simulator can turn into animations.</dd>
+        </div>
+      </dl>
+
+      <h3 class="method-heading">Three chains for transferring the activity</h3>
+      <ol class="chains">
+        <li>
+          <h4>Core representation predictor chain</h4>
+          <p>Infer the core activity from the source action sequence and scene graph, then identify its source properties. Identifying the goal first helps the model select properties that matter to that activity. Retrieval can supply related GoalStep and spatial examples to support the initial inference.</p>
+        </li>
+        <li>
+          <h4>Core property transfer chain</h4>
+          <p>Check which source property values can be retained in the target scene, then look for substitutes for missing values. Checking availability before substitution preserves usable choices and keeps each replacement tied to the same functional role.</p>
+        </li>
+        <li>
+          <h4>Sequence transfer LLM</h4>
+          <p>Generate the target action sequence using the original demonstration, the core activity, the source and adapted properties, and both scene graphs. Writing the steps after choosing the properties lets the model revise the procedure around the target objects while keeping the inferred goal in view.</p>
+        </li>
+      </ol>
+      <figure><a href="assets/system_overview.png"><img src="assets/system_overview.png" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions."></a><figcaption>The sandwich example traces the same goal through source properties, target substitutions, and a new sequence.</figcaption></figure>
     </section>
     <section class="wrap content" aria-labelledby="evaluation">
       <h2 id="evaluation">Dataset and evaluation</h2>

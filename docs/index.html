@@ -11,7 +11,7 @@
   <header class="top">
     <div class="wrap masthead">
       <a class="brand" href="./">ActionSequenceTransfer</a>
-      <nav aria-label="Page sections"><a href="#video">Video</a><a href="#method">Method</a><a href="#evaluation">Evaluation</a></nav>
+      <nav aria-label="Page sections"><a href="#video">Video</a><a href="#method">Method</a><a href="#dataset">Dataset</a><a href="#evaluation">Evaluation</a></nav>
     </div>
   </header>
   <main>
@@ -30,9 +30,11 @@
       <a href="assets/core_problem.png"><img src="assets/core_problem.png" width="1650" height="889" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room."></a>
       <figcaption>The same activity can require different actions when the target room has different objects.</figcaption>
     </figure>
-    <section class="wrap content abstract" aria-labelledby="abstract">
-      <h2 id="abstract">Abstract</h2>
-      <p>We study how to transfer a demonstrated action sequence to a space with a different layout and set of objects. Given the sequence and scene graphs for both spaces, our system infers the core activity, adapts its properties to the target environment, and generates a new sequence. We evaluate the approach on GoalStep-Spatial, a dataset derived from Ego4D GoalStep.</p>
+    <section class="wrap content abstract" aria-labelledby="concept">
+      <h2 id="concept">What is action sequence transfer?</h2>
+      <p>In remote collaboration, a person can demonstrate a task in one room and have a robot avatar carry out the task in another. Action sequence transfer preserves what the person is trying to accomplish while adapting the procedure to the target room. The system takes the demonstrated actions and an initial scene graph for each room, then produces a new action sequence for the target room.</p>
+      <p>Earlier avatar retargeting work focuses on how to map movement and placement across layouts. A different inventory raises a question about the task itself. If the target kitchen lacks the same bread and filling, which available ingredients can still make a sandwich? The paper’s example keeps the goal of making a sandwich and rewrites the steps around flatbread and beef. This task-level adaptation is the focus of the work.</p>
+      <p><a href="assets/paper.pdf#page=1">Read the motivation in Sections I and II-D of the paper</a></p>
     </section>
     <section class="wrap content" aria-labelledby="video">
       <h2 id="video">Video</h2>
@@ -79,13 +81,46 @@
       </ol>
       <figure><a href="assets/system_overview.png"><img src="assets/system_overview.png" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions."></a><figcaption>The sandwich example traces the same goal through source properties, target substitutions, and a new sequence.</figcaption></figure>
     </section>
+    <section class="wrap content" aria-labelledby="dataset">
+      <h2 id="dataset">How GoalStep-Spatial was annotated</h2>
+      <p>Ego4D GoalStep provides the goals, steps, and sub-steps for egocentric videos. GoalStep-Spatial adds an initial graph for the room and a graph of the changes at each sub-step. Object nodes record names, IDs, and states. Edges record relationships such as which furniture contains an object.</p>
+      <ol class="chains">
+        <li><p><strong>Gold annotations.</strong> Annotators watched the videos and manually labeled the objects and state changes, cross-checking them against the original GoalStep annotations. This produced 65 annotations.</p></li>
+        <li><p><strong>Silver annotations.</strong> Frames sampled at fixed time intervals were combined into one image for LLaVA 1.6 to draft the initial graph and subsequent changes. This produced 146 draft annotations.</p></li>
+        <li><p><strong>Manual refinement.</strong> Annotators reviewed both sets so the participating objects and state changes aligned with the timing of the corresponding sub-steps. Six annotators produced 211 scene graph annotations spanning 44 hours of video.</p></li>
+      </ol>
+      <figure class="research-figure"><a href="assets/data_overview.png"><img src="assets/data_overview.png" loading="lazy" alt="The dataset links GoalStep sub-steps to an initial scene graph and changes in object state."></a><figcaption>The evaluation holds out 100 annotated scenes and their GoalStep sequences. The remaining GoalStep and spatial annotations supply the two retrieval indexes.</figcaption></figure>
+      <p><a href="assets/paper.pdf#page=3">Read the annotation protocol in Section IV-A</a></p>
+    </section>
     <section class="wrap content" aria-labelledby="evaluation">
-      <h2 id="evaluation">Dataset and evaluation</h2>
-      <p>We build 600 source–target pairs from 100 scene graphs and compare five variants. The full property-transfer method with retrieval succeeds on 318 of 328 pairs judged feasible by human reviewers (97.0%).</p>
-      <div class="figures">
-        <figure><a href="assets/data_overview.png"><img src="assets/data_overview.png" loading="lazy" alt="Overview of the GoalStep-Spatial annotations and the evaluation split."></a><figcaption>GoalStep-Spatial dataset and evaluation split.</figcaption></figure>
-        <figure><a href="assets/eval_ablation.png"><img src="assets/eval_ablation.png" loading="lazy" alt="Comparison of action transfer variants with different representations and retrieval settings."></a><figcaption>Architectures compared in the ablation study.</figcaption></figure>
+      <h2 id="evaluation">Does the hierarchy make transfer more robust?</h2>
+      <p>The study tests whether adding activity representations helps when the rooms have fewer objects in common, and whether retrieved examples improve transfer. The researchers paired 100 demonstrations with target scenes and created six variants of each target by varying how many source objects were included and adding other ingredients, tools, and furniture. This yielded 600 test pairs per architecture. The final inclusion ratio measures how many objects used in the source action sequence are present in the target scene.</p>
+
+      <h3 class="method-heading">Two ablations</h3>
+      <ul class="experiment-notes">
+        <li><strong>Hierarchy depth.</strong> Direct transfer generates the action sequence alone. Goal-guided transfer also predicts the core activity. Property-guided transfer uses all three levels by adding activity properties.</li>
+        <li><strong>External examples.</strong> The goal-guided and property-guided systems each run with and without RAG. RAG retrieves related GoalStep and spatial examples during core activity prediction. Together with direct transfer, this gives five variants.</li>
+      </ul>
+      <figure class="research-figure"><a href="assets/eval_ablation.png"><img src="assets/eval_ablation.png" loading="lazy" alt="Direct transfer and two goal-guided and two property-guided variants, with and without retrieval."></a><figcaption>Direct transfer provides a baseline. Both guided architectures are tested with and without retrieval.</figcaption></figure>
+
+      <h3 class="method-heading">Human evaluation and results</h3>
+      <p>Reviewers first checked whether each variant’s inferred goal was feasible in the target scene. Direct transfer used a separately inferred goal for this check. Across 3,000 variant–pair combinations, 1,626 passed the feasibility screen. For those cases, reviewers judged whether the generated sequence used available objects and followed an appropriate procedure to accomplish the goal.</p>
+      <div class="table-scroll" role="region" aria-label="Transfer success from Table II" tabindex="0">
+        <table class="results">
+          <caption>Successful transfers among feasible pairs, as reported in Table II of the paper</caption>
+          <thead><tr><th scope="col">Variant</th><th scope="col">0–0.33 inclusion</th><th scope="col">0.33–0.67 inclusion</th><th scope="col">0.67–1.0 inclusion</th><th scope="col">Overall</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Direct</th><td>81.2%</td><td>90.0%</td><td>94.8%</td><td>90.4% (292/323)</td></tr>
+            <tr><th scope="row">Goal, no RAG</th><td>82.1%</td><td>96.7%</td><td>98.1%</td><td>94.3% (297/315)</td></tr>
+            <tr><th scope="row">Goal + RAG</th><td>85.9%</td><td>96.3%</td><td>97.5%</td><td>94.5% (328/347)</td></tr>
+            <tr><th scope="row">Property, no RAG</th><td>94.0%</td><td>93.7%</td><td>97.3%</td><td>95.5% (299/313)</td></tr>
+            <tr class="full-method"><th scope="row">Property + RAG</th><td>96.0%</td><td>95.9%</td><td>98.1%</td><td>97.0% (318/328)</td></tr>
+          </tbody>
+        </table>
       </div>
+      <p><strong>Hierarchy.</strong> The property-guided variants lead in the lowest-overlap bin. With RAG, adding activity properties raises success in that bin from 85.9% to 96.0%. Direct transfer reaches 81.2%. The low-overlap results support the idea that explicit property roles help the model choose substitutes when the original objects are scarce.</p>
+      <p><strong>Retrieval.</strong> RAG increases the number of cases judged feasible for both architectures, from 315 to 347 for goal-guided transfer and from 313 to 328 for property-guided transfer. The overall success rate among feasible cases rises in both comparisons, and some individual bins show declines. The feasibility counts and success percentages describe different outcomes, and each variant’s percentage uses its own feasible subset.</p>
+      <p><a href="assets/paper.pdf#page=6">Read the ablation study in Section V-B</a></p>
     </section>
     <section class="wrap content" aria-labelledby="simulator">
       <h2 id="simulator">Simulation examples</h2>

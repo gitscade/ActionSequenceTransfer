@@ -107,9 +107,11 @@ p.caption, figcaption { margin: .58rem 0 0; color: var(--muted); font-size: .937
   border-radius: 1.2rem 1.2rem .45rem 1.2rem;
   background: #eaf4f5;
 }
-.contribution h3 { margin: 0 0 .34rem; font-size: 1.125rem; color: var(--accent); }
+.contribution h3, .contribution h4 { margin: 0 0 .34rem; font-size: 1.125rem; color: var(--accent); }
 .contribution p { margin: 0 0 .5rem; }
 .contribution a { font-size: .9375rem; font-weight: 650; }
+.contribution p:last-child { margin-bottom: 0; }
+.content > p.source-note { margin-top: 1rem; font-size: .875rem; }
 .method-heading { margin: 1.85rem 0 .8rem; font-size: 1.175rem; }
 .method-heading[id] { scroll-margin-top: 1.5rem; }
 .levels {

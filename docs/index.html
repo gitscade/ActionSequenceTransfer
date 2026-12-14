@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Action Sequence Transfer via LLMs for Heterogeneous Environments. ICRA 2026 paper, video, and code.">
   <title>ActionSequenceTransfer | ICRA 2026</title>
-  <link rel="stylesheet" href="site.css?v=simulation">
+  <link rel="stylesheet" href="site.css?v=simulation-results">
   <script src="figure-viewer.js" defer></script>
 </head>
 <body>
@@ -43,7 +43,7 @@
         <p>The framework gives a remote avatar a way to preserve the user’s task intent when the objects and layout change. It represents <strong>the goal, the roles that objects serve, and the steps the avatar can carry out</strong> in the target space.</p>
         <a href="#representation">See how the three levels work</a>
       </aside>
-      <p><a href="assets/paper.pdf#page=1">Read the motivation in Sections I and II-D of the paper</a></p>
+      <p class="source-note">The paper situates task-level transfer alongside earlier work on avatar retargeting. <a href="assets/paper.pdf#page=1">Paper, Sections I and II-D</a></p>
     </section>
     <section class="wrap content" aria-labelledby="video">
       <h2 id="video">Video</h2>
@@ -112,7 +112,7 @@
         </a>
         <figcaption>The evaluation holds out 100 annotated scenes and their GoalStep sequences. The remaining GoalStep and spatial annotations supply the two retrieval indexes.</figcaption>
       </figure>
-      <p><a href="assets/paper.pdf#page=3">Read the annotation protocol in Section IV-A</a></p>
+      <p class="source-note">Annotation and evaluation split details. <a href="assets/paper.pdf#page=3">Paper, Section IV-A</a></p>
     </section>
     <section class="wrap content" aria-labelledby="evaluation">
       <h2 id="evaluation">Does the hierarchy make transfer more robust?</h2>
@@ -146,9 +146,13 @@
           </tbody>
         </table>
       </div>
+      <aside class="contribution evaluation-takeaway" aria-labelledby="results-takeaway">
+        <h4 id="results-takeaway">How to interpret the success rates</h4>
+        <p>Property + RAG started with the same <strong>600 trial pairs</strong> as every variant. Reviewers judged 328 feasible, and 318 of those produced a successful transfer. That makes <strong>97.0% the success rate after feasibility screening</strong>. Goal + RAG passed more pairs through screening (347) and produced more successes (328), while Property + RAG succeeded more often within its feasible subset. The table reports both counts so readers can see each outcome.</p>
+      </aside>
       <p><strong>Hierarchy.</strong> The property-guided variants lead in the lowest-overlap bin. With RAG, adding activity properties raises success in that bin <mark>from 85.9% to 96.0%</mark>. Direct transfer reaches 81.2%. The low-overlap results support the idea that explicit property roles help the model choose substitutes when the original objects are scarce.</p>
-      <p><strong>Retrieval.</strong> RAG increases the number of cases judged feasible for both architectures, from 315 to 347 for goal-guided transfer and from 313 to 328 for property-guided transfer. The overall success rate among feasible cases rises in both comparisons, and some individual bins show declines. <strong>Each variant’s success rate uses its own feasible subset.</strong></p>
-      <p><a href="assets/paper.pdf#page=6">Read the ablation study in Section V-B</a></p>
+      <p><strong>Retrieval.</strong> RAG increases the number of cases judged feasible for both architectures, from 315 to 347 for goal-guided transfer and from 313 to 328 for property-guided transfer. The overall success rate among feasible cases rises in both comparisons, although it falls in some individual overlap bins.</p>
+      <p class="source-note">Study protocol and reported results. <a href="assets/paper.pdf#page=6">Paper, Section V-B and Table II</a></p>
     </section>
     <section class="wrap content" aria-labelledby="simulator">
       <h2 id="simulator">From generated plan to Unity playback</h2>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Action Sequence Transfer via LLMs for Heterogeneous Environments. ICRA 2026 paper, video, and code.">
+  <title>ActionSequenceTransfer | ICRA 2026</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap masthead">
+      <a class="brand" href="./">ActionSequenceTransfer</a>
+      <nav aria-label="Page sections"><a href="#video">Video</a><a href="#method">Method</a><a href="#evaluation">Evaluation</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="intro wrap">
+      <p class="venue">ICRA 2026</p>
+      <h1>Action Sequence Transfer via LLMs for Heterogeneous Environments</h1>
+      <p class="authors">Choongho Chung, DongHwan Shin, and Sung-Hee Lee</p>
+      <p class="affiliation">KAIST</p>
+      <div class="links">
+        <a class="primary" href="assets/paper.pdf">Paper</a>
+        <a href="#video">Video</a>
+        <a href="https://github.com/gitscade/ActionSequenceTransfer">Code</a>
+      </div>
+    </section>
+    <figure class="wrap hero-figure">
+      <a href="assets/core_problem.png"><img src="assets/core_problem.png" width="1650" height="889" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room."></a>
+      <figcaption>The same activity can require different actions when the target room has different objects.</figcaption>
+    </figure>
+    <section class="wrap content abstract" aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p>We study how to transfer a demonstrated action sequence to a space with a different layout and set of objects. Given the sequence and scene graphs for both spaces, our system infers the core activity, adapts its properties to the target environment, and generates a new sequence. We evaluate the approach on GoalStep-Spatial, a dataset derived from Ego4D GoalStep.</p>
+    </section>
+    <section class="wrap content" aria-labelledby="video">
+      <h2 id="video">Video</h2>
+      <video controls playsinline preload="metadata" width="1920" height="1080" aria-label="ActionSequenceTransfer project demonstration">
+        <source src="assets/demo.mp4" type="video/mp4">
+        <p><a href="assets/demo.mp4">Download the demonstration video</a></p>
+      </video>
+      <p class="caption"><a href="assets/demo.mp4">Open video file</a></p>
+    </section>
+    <section class="wrap content" aria-labelledby="method">
+      <h2 id="method">Method</h2>
+      <p>The model identifies the goal and its properties, looks for suitable objects in the target scene, and writes a sequence that uses those objects. Retrieval provides related examples during goal inference.</p>
+      <figure><a href="assets/system_overview.png"><img src="assets/system_overview.png" loading="lazy" alt="Method diagram showing core activity prediction, property transfer, and generation of target actions."></a><figcaption>From a source demonstration and two scene graphs to a target action sequence.</figcaption></figure>
+    </section>
+    <section class="wrap content" aria-labelledby="evaluation">
+      <h2 id="evaluation">Dataset and evaluation</h2>
+      <p>We build 600 source–target pairs from 100 scene graphs and compare five variants. The full property-transfer method with retrieval succeeds on 318 of 328 pairs judged feasible by human reviewers (97.0%).</p>
+      <div class="figures">
+        <figure><a href="assets/data_overview.png"><img src="assets/data_overview.png" loading="lazy" alt="Overview of the GoalStep-Spatial annotations and the evaluation split."></a><figcaption>GoalStep-Spatial dataset and evaluation split.</figcaption></figure>
+        <figure><a href="assets/eval_ablation.png"><img src="assets/eval_ablation.png" loading="lazy" alt="Comparison of action transfer variants with different representations and retrieval settings."></a><figcaption>Architectures compared in the ablation study.</figcaption></figure>
+      </div>
+    </section>
+    <section class="wrap content" aria-labelledby="simulator">
+      <h2 id="simulator">Simulation examples</h2>
+      <p>When the target room lacks an exact match, the plan can use an available substitute, such as replacing lemons with lemon juice.</p>
+      <figure class="examples"><a href="assets/visualization_example.png"><img src="assets/visualization_example.png" loading="lazy" alt="Unity playback showing fish substituted for a fillet and lemon juice substituted for lemons."></a><figcaption>Source and target sequences played back in Unity.</figcaption></figure>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/gitscade/ActionSequenceTransfer">gitscade / ActionSequenceTransfer</a></footer>
+</body>
+</html>

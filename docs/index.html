@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Action Sequence Transfer via LLMs for Heterogeneous Environments. ICRA 2026 paper, video, and code.">
   <title>ActionSequenceTransfer | ICRA 2026</title>
-  <link rel="stylesheet" href="site.css?v=figures">
+  <link rel="stylesheet" href="site.css?v=simulation">
   <script src="figure-viewer.js" defer></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap masthead">
       <a class="brand" href="./">ActionSequenceTransfer</a>
-      <nav aria-label="Page sections"><a href="#video">Video</a><a href="#method">Method</a><a href="#dataset">Dataset</a><a href="#evaluation">Evaluation</a></nav>
+      <nav aria-label="Page sections"><a href="#video">Video</a><a href="#method">Method</a><a href="#dataset">Dataset</a><a href="#evaluation">Evaluation</a><a href="#simulator">Simulation</a></nav>
     </div>
   </header>
   <main>
@@ -29,7 +29,7 @@
     </section>
     <figure class="wrap hero-figure">
       <a class="figure-link" data-figure="Action sequence transfer overview" href="assets/core_problem-detail.png">
-        <img src="assets/core_problem.png" width="1650" height="889" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room.">
+        <img src="assets/core_problem.png" width="1381" height="660" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room.">
         <span>Enlarge overview</span>
       </a>
       <figcaption>The same activity can require different actions when the target room has different objects.</figcaption>
@@ -91,7 +91,7 @@
       </ol>
       <figure class="method-figure">
         <a class="figure-link" data-figure="System overview" href="assets/system_overview-detail.png">
-          <img src="assets/system_overview.png" width="1650" height="652" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions.">
+          <img src="assets/system_overview.png" width="1580" height="578" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions.">
           <span>Enlarge system overview</span>
         </a>
         <figcaption>The sandwich example traces the same goal through source properties, target substitutions, and a new sequence.</figcaption>
@@ -151,15 +151,55 @@
       <p><a href="assets/paper.pdf#page=6">Read the ablation study in Section V-B</a></p>
     </section>
     <section class="wrap content" aria-labelledby="simulator">
-      <h2 id="simulator">Simulation examples</h2>
-      <p>When the target room lacks an exact match, the plan can use an available substitute, such as replacing lemons with lemon juice.</p>
-      <figure class="examples">
-        <a class="figure-link" data-figure="Unity playback examples" href="assets/visualization_example-detail.png">
-          <img src="assets/visualization_example.png" loading="lazy" alt="Unity playback showing fish substituted for a fillet and lemon juice substituted for lemons.">
-          <span>Enlarge playback examples</span>
-        </a>
-        <figcaption>Source and target sequences played back in Unity.</figcaption>
+      <h2 id="simulator">From generated plan to Unity playback</h2>
+      <figure class="simulation-diagram">
+        <ol class="simulation-flow" aria-label="Unity playback pipeline">
+          <li>
+            <h3>Target action sequence</h3>
+            <p>The transfer system produces ordered instructions for the target scene.</p>
+            <p class="flow-example">Place two pieces of flatbread on the countertop.</p>
+          </li>
+          <li>
+            <h3>Action divider</h3>
+            <p>Mistral 7B breaks each instruction into a sequence of animation primitives.</p>
+            <ul class="primitives" aria-label="Supported primitives">
+              <li>Move</li><li>Take</li><li>Drop</li><li>Interact</li>
+            </ul>
+          </li>
+          <li>
+            <h3>Unity playback</h3>
+            <p>In the target scene, Unity plays the recorded animation for each primitive. The on-screen display shows the current instruction and primitive.</p>
+            <p class="flow-example">Move to the countertop, then drop the flatbread.</p>
+          </li>
+        </ol>
+        <figcaption><a href="assets/paper.pdf#page=7">Playback pipeline in Figure 8 of the paper</a></figcaption>
       </figure>
+    </section>
+    <section class="wrap content" aria-labelledby="simulation-results">
+      <h2 id="simulation-results">Simulation results</h2>
+      <div class="simulation-clips">
+        <figure>
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="assets/stove-interact.jpg">
+            <img src="assets/stove-interact.gif" width="500" height="432" loading="lazy" alt="The avatar uses the target gas stove as a substitute for a griller. The burner turns red.">
+          </picture>
+          <figcaption><h3>Interact with a substitute appliance</h3><p>The avatar turns on the target kitchen’s gas stove.</p><a href="assets/demo.mp4#t=111.5">Watch in the demo at 1:52</a></figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="assets/lemon-juice-pour.jpg">
+            <img src="assets/lemon-juice-pour.gif" width="500" height="432" loading="lazy" alt="The avatar carries lemon juice to a table and pours it into a cup.">
+          </picture>
+          <figcaption><h3>Move to a cup and pour</h3><p>The target plan uses prepared lemon juice. The avatar walks to the cup and pours the juice.</p><a href="assets/demo.mp4#t=122.2">Watch in the demo at 2:02</a></figcaption>
+        </figure>
+        <figure>
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="assets/flatbread-drop.jpg">
+            <img src="assets/flatbread-drop.gif" width="500" height="432" loading="lazy" alt="The avatar carries flatbread across the kitchen and places it on the countertop.">
+          </picture>
+          <figcaption><h3>Place flatbread on a countertop</h3><p>The avatar walks to the countertop and places the flatbread for the sandwich.</p><a href="assets/demo.mp4#t=133.3">Watch in the demo at 2:13</a></figcaption>
+        </figure>
+      </div>
     </section>
   </main>
   <footer class="wrap"><a href="https://github.com/gitscade/ActionSequenceTransfer">gitscade / ActionSequenceTransfer</a></footer>

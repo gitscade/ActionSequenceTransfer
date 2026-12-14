@@ -6,13 +6,9 @@ if (viewer && typeof viewer.showModal === "function") {
   const title = viewer.querySelector("#figure-title");
   const controls = [...viewer.querySelectorAll("[data-scale]")];
   let opener;
-  let scale = "fit";
 
-  function setScale(nextScale) {
-    scale = nextScale;
-    image.style.width = scale === "fit" || !image.naturalWidth
-      ? "100%"
-      : image.naturalWidth + "px";
+  function setScale(scale) {
+    viewer.dataset.scale = scale;
     controls.forEach((control) => {
       control.setAttribute("aria-pressed", String(control.dataset.scale === scale));
     });
@@ -35,8 +31,8 @@ if (viewer && typeof viewer.showModal === "function") {
   controls.forEach((control) => {
     control.addEventListener("click", () => setScale(control.dataset.scale));
   });
-  image.addEventListener("load", () => {
-    if (viewer.open) setScale(scale);
+  viewer.addEventListener("click", (event) => {
+    if (event.target === viewer) viewer.close();
   });
   viewer.querySelector("[data-close]").addEventListener("click", () => viewer.close());
   viewer.addEventListener("close", () => opener?.focus());

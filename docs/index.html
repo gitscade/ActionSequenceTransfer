@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Action Sequence Transfer via LLMs for Heterogeneous Environments. ICRA 2026 paper, video, and code.">
   <title>ActionSequenceTransfer | ICRA 2026</title>
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="site.css?v=figures">
+  <script src="figure-viewer.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -27,13 +28,21 @@
       </div>
     </section>
     <figure class="wrap hero-figure">
-      <a href="assets/core_problem.png"><img src="assets/core_problem.png" width="1650" height="889" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room."></a>
+      <a class="figure-link" data-figure="Action sequence transfer overview" href="assets/core_problem-detail.png">
+        <img src="assets/core_problem.png" width="1650" height="889" alt="A human demonstration and source scene graph are transferred into a new action sequence for a robot in a different room.">
+        <span>Enlarge overview</span>
+      </a>
       <figcaption>The same activity can require different actions when the target room has different objects.</figcaption>
     </figure>
     <section class="wrap content abstract" aria-labelledby="concept">
       <h2 id="concept">What is action sequence transfer?</h2>
-      <p>In remote collaboration, a person can demonstrate a task in one room and have a robot avatar carry out the task in another. Action sequence transfer preserves what the person is trying to accomplish while adapting the procedure to the target room. The system takes the demonstrated actions and an initial scene graph for each room, then produces a new action sequence for the target room.</p>
+      <p>In remote collaboration, a person can demonstrate a task in one room and have a robot avatar carry out the task in another. Action sequence transfer <strong>preserves the user’s intent while adapting the actions to the target room</strong>. The system takes the demonstrated actions and an initial scene graph for each room, then produces a new action sequence for the target room.</p>
       <p>Earlier avatar retargeting work focuses on how to map movement and placement across layouts. A different inventory raises a question about the task itself. If the target kitchen lacks the same bread and filling, which available ingredients can still make a sandwich? The paper’s example keeps the goal of making a sandwich and rewrites the steps around flatbread and beef. This task-level adaptation is the focus of the work.</p>
+      <aside class="contribution" aria-labelledby="contribution">
+        <h3 id="contribution">Core contribution</h3>
+        <p>The framework gives a remote avatar a way to preserve the user’s task intent when the objects and layout change. It represents <strong>the goal, the roles that objects serve, and the steps the avatar can carry out</strong> in the target space.</p>
+        <a href="#representation">See how the three levels work</a>
+      </aside>
       <p><a href="assets/paper.pdf#page=1">Read the motivation in Sections I and II-D of the paper</a></p>
     </section>
     <section class="wrap content" aria-labelledby="video">
@@ -48,48 +57,61 @@
       <h2 id="method">Method</h2>
       <p>A demonstration captures one way to accomplish a task. Moving it to another room requires deciding which parts express the goal, which describe the materials and tools, and which steps need to change.</p>
 
-      <h3 class="method-heading">Three levels of activity representation</h3>
+      <h3 class="method-heading" id="representation">Three levels of activity representation</h3>
       <dl class="levels">
         <div>
           <dt>Core activity</dt>
-          <dd>A verb–noun pair captures the demonstrator’s primary intent, such as <em>make sandwich</em>. This gives transfer a stable objective even when the tools, ingredients, or order of steps change.</dd>
+          <dd><strong>Preserve the user’s goal.</strong> The verb–noun pair <em>make sandwich</em> gives the avatar a stable objective even when the ingredients or steps change.</dd>
         </div>
         <div>
           <dt>Activity property</dt>
-          <dd>Key–value pairs describe how the activity is carried out and what it uses. The paper uses two pairs for the verb and two for the noun. A key such as <em>sandwich filling</em> can stay fixed while its value changes from cheese to beef. This level adds detail that the goal alone leaves unspecified.</dd>
+          <dd><strong>Find substitutes that serve the same role.</strong> A key such as <em>sandwich filling</em> stays fixed while its value changes from cheese to beef. The method uses two key–value pairs for the verb and two for the noun.</dd>
         </div>
         <div>
           <dt>Action sequence</dt>
-          <dd>An ordered list describes what to do with the available objects. In the target kitchen, the plan places flatbread on the countertop, adds beef, and presses the pieces together. This is the level the simulator can turn into animations.</dd>
+          <dd><strong>Make the adapted task executable.</strong> The target plan places flatbread on the countertop, adds beef, and presses the pieces together. These ordered steps become the input for avatar playback.</dd>
         </div>
       </dl>
+      <p><a href="#evaluation">See how the experiment tests the three levels</a></p>
 
       <h3 class="method-heading">Three chains for transferring the activity</h3>
       <ol class="chains">
         <li>
           <h4>Core representation predictor chain</h4>
-          <p>Infer the core activity from the source action sequence and scene graph, then identify its source properties. Identifying the goal first helps the model select properties that matter to that activity. Retrieval can supply related GoalStep and spatial examples to support the initial inference.</p>
+          <p><strong>Infer the goal first.</strong> The source actions and scene graph guide goal prediction. The predicted goal then helps the model select source properties that matter to the activity. Retrieval can supply related GoalStep and spatial examples to support the inference.</p>
         </li>
         <li>
           <h4>Core property transfer chain</h4>
-          <p>Check which source property values can be retained in the target scene, then look for substitutes for missing values. Checking availability before substitution preserves usable choices and keeps each replacement tied to the same functional role.</p>
+          <p><strong>Check availability before choosing substitutes.</strong> The model retains usable source values and looks for replacements for missing values. Each replacement stays tied to the same functional role.</p>
         </li>
         <li>
           <h4>Sequence transfer LLM</h4>
-          <p>Generate the target action sequence using the original demonstration, the core activity, the source and adapted properties, and both scene graphs. Writing the steps after choosing the properties lets the model revise the procedure around the target objects while keeping the inferred goal in view.</p>
+          <p><strong>Write the steps after adapting the properties.</strong> The model uses the original demonstration, the core activity, the source and adapted properties, and both scene graphs to revise the procedure around the target objects.</p>
         </li>
       </ol>
-      <figure><a href="assets/system_overview.png"><img src="assets/system_overview.png" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions."></a><figcaption>The sandwich example traces the same goal through source properties, target substitutions, and a new sequence.</figcaption></figure>
+      <figure class="method-figure">
+        <a class="figure-link" data-figure="System overview" href="assets/system_overview-detail.png">
+          <img src="assets/system_overview.png" width="1650" height="652" loading="lazy" alt="The first chain infers the goal and source properties, the second adapts property values, and the last generates target actions.">
+          <span>Enlarge system overview</span>
+        </a>
+        <figcaption>The sandwich example traces the same goal through source properties, target substitutions, and a new sequence.</figcaption>
+      </figure>
     </section>
     <section class="wrap content" aria-labelledby="dataset">
       <h2 id="dataset">How GoalStep-Spatial was annotated</h2>
-      <p>Ego4D GoalStep provides the goals, steps, and sub-steps for egocentric videos. GoalStep-Spatial adds an initial graph for the room and a graph of the changes at each sub-step. Object nodes record names, IDs, and states. Edges record relationships such as which furniture contains an object.</p>
+      <p>Ego4D GoalStep provides the goals, steps, and sub-steps for egocentric videos. GoalStep-Spatial adds <strong>an initial scene graph</strong> for the room and records <strong>object changes at each sub-step</strong>. Object nodes record names, IDs, and states. Edges record relationships such as which furniture contains an object.</p>
       <ol class="chains">
         <li><p><strong>Gold annotations.</strong> Annotators watched the videos and manually labeled the objects and state changes, cross-checking them against the original GoalStep annotations. This produced 65 annotations.</p></li>
         <li><p><strong>Silver annotations.</strong> Frames sampled at fixed time intervals were combined into one image for LLaVA 1.6 to draft the initial graph and subsequent changes. This produced 146 draft annotations.</p></li>
         <li><p><strong>Manual refinement.</strong> Annotators reviewed both sets so the participating objects and state changes aligned with the timing of the corresponding sub-steps. Six annotators produced 211 scene graph annotations spanning 44 hours of video.</p></li>
       </ol>
-      <figure class="research-figure"><a href="assets/data_overview.png"><img src="assets/data_overview.png" loading="lazy" alt="The dataset links GoalStep sub-steps to an initial scene graph and changes in object state."></a><figcaption>The evaluation holds out 100 annotated scenes and their GoalStep sequences. The remaining GoalStep and spatial annotations supply the two retrieval indexes.</figcaption></figure>
+      <figure class="research-figure">
+        <a class="figure-link" data-figure="Dataset annotation overview" href="assets/data_overview-detail.png">
+          <img src="assets/data_overview.png" loading="lazy" alt="The dataset links GoalStep sub-steps to an initial scene graph and changes in object state.">
+          <span>Enlarge dataset overview</span>
+        </a>
+        <figcaption>The evaluation holds out 100 annotated scenes and their GoalStep sequences. The remaining GoalStep and spatial annotations supply the two retrieval indexes.</figcaption>
+      </figure>
       <p><a href="assets/paper.pdf#page=3">Read the annotation protocol in Section IV-A</a></p>
     </section>
     <section class="wrap content" aria-labelledby="evaluation">
@@ -101,10 +123,16 @@
         <li><strong>Hierarchy depth.</strong> Direct transfer generates the action sequence alone. Goal-guided transfer also predicts the core activity. Property-guided transfer uses all three levels by adding activity properties.</li>
         <li><strong>External examples.</strong> The goal-guided and property-guided systems each run with and without RAG. RAG retrieves related GoalStep and spatial examples during core activity prediction. Together with direct transfer, this gives five variants.</li>
       </ul>
-      <figure class="research-figure"><a href="assets/eval_ablation.png"><img src="assets/eval_ablation.png" loading="lazy" alt="Direct transfer and two goal-guided and two property-guided variants, with and without retrieval."></a><figcaption>Direct transfer provides a baseline. Both guided architectures are tested with and without retrieval.</figcaption></figure>
+      <figure class="research-figure">
+        <a class="figure-link" data-figure="Ablation architectures" href="assets/eval_ablation-detail.png">
+          <img src="assets/eval_ablation.png" loading="lazy" alt="Direct transfer and two goal-guided and two property-guided variants, with and without retrieval.">
+          <span>Enlarge ablation diagram</span>
+        </a>
+        <figcaption>Direct transfer provides a baseline. Both guided architectures are tested with and without retrieval.</figcaption>
+      </figure>
 
       <h3 class="method-heading">Human evaluation and results</h3>
-      <p>Reviewers first checked whether each variant’s inferred goal was feasible in the target scene. Direct transfer used a separately inferred goal for this check. Across 3,000 variant–pair combinations, 1,626 passed the feasibility screen. For those cases, reviewers judged whether the generated sequence used available objects and followed an appropriate procedure to accomplish the goal.</p>
+      <p>Reviewers first checked whether each variant’s inferred goal was feasible in the target scene. Direct transfer used a separately inferred goal for this check. Across 3,000 variant–pair combinations, 1,626 passed the feasibility screen. For those cases, reviewers checked whether the sequence <strong>used available objects and accomplished the intended activity</strong>.</p>
       <div class="table-scroll" role="region" aria-label="Transfer success from Table II" tabindex="0">
         <table class="results">
           <caption>Successful transfers among feasible pairs, as reported in Table II of the paper</caption>
@@ -118,16 +146,35 @@
           </tbody>
         </table>
       </div>
-      <p><strong>Hierarchy.</strong> The property-guided variants lead in the lowest-overlap bin. With RAG, adding activity properties raises success in that bin from 85.9% to 96.0%. Direct transfer reaches 81.2%. The low-overlap results support the idea that explicit property roles help the model choose substitutes when the original objects are scarce.</p>
-      <p><strong>Retrieval.</strong> RAG increases the number of cases judged feasible for both architectures, from 315 to 347 for goal-guided transfer and from 313 to 328 for property-guided transfer. The overall success rate among feasible cases rises in both comparisons, and some individual bins show declines. The feasibility counts and success percentages describe different outcomes, and each variant’s percentage uses its own feasible subset.</p>
+      <p><strong>Hierarchy.</strong> The property-guided variants lead in the lowest-overlap bin. With RAG, adding activity properties raises success in that bin <mark>from 85.9% to 96.0%</mark>. Direct transfer reaches 81.2%. The low-overlap results support the idea that explicit property roles help the model choose substitutes when the original objects are scarce.</p>
+      <p><strong>Retrieval.</strong> RAG increases the number of cases judged feasible for both architectures, from 315 to 347 for goal-guided transfer and from 313 to 328 for property-guided transfer. The overall success rate among feasible cases rises in both comparisons, and some individual bins show declines. <strong>Each variant’s success rate uses its own feasible subset.</strong></p>
       <p><a href="assets/paper.pdf#page=6">Read the ablation study in Section V-B</a></p>
     </section>
     <section class="wrap content" aria-labelledby="simulator">
       <h2 id="simulator">Simulation examples</h2>
       <p>When the target room lacks an exact match, the plan can use an available substitute, such as replacing lemons with lemon juice.</p>
-      <figure class="examples"><a href="assets/visualization_example.png"><img src="assets/visualization_example.png" loading="lazy" alt="Unity playback showing fish substituted for a fillet and lemon juice substituted for lemons."></a><figcaption>Source and target sequences played back in Unity.</figcaption></figure>
+      <figure class="examples">
+        <a class="figure-link" data-figure="Unity playback examples" href="assets/visualization_example-detail.png">
+          <img src="assets/visualization_example.png" loading="lazy" alt="Unity playback showing fish substituted for a fillet and lemon juice substituted for lemons.">
+          <span>Enlarge playback examples</span>
+        </a>
+        <figcaption>Source and target sequences played back in Unity.</figcaption>
+      </figure>
     </section>
   </main>
   <footer class="wrap"><a href="https://github.com/gitscade/ActionSequenceTransfer">gitscade / ActionSequenceTransfer</a></footer>
+  <dialog class="figure-viewer" aria-labelledby="figure-title">
+    <div class="figure-toolbar">
+      <h2 id="figure-title"></h2>
+      <div class="figure-controls">
+        <button type="button" data-scale="fit" aria-pressed="true">Fit width</button>
+        <button type="button" data-scale="100" aria-pressed="false">100%</button>
+        <button type="button" data-close autofocus>Close</button>
+      </div>
+    </div>
+    <div class="figure-viewport" role="region" aria-label="Scrollable enlarged figure" tabindex="0">
+      <img src="assets/system_overview.png" alt="">
+    </div>
+  </dialog>
 </body>
 </html>
